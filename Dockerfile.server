@@ -1,4 +1,4 @@
-FROM node:22-slim AS pnpm-base
+FROM node:25-slim AS pnpm-base
 
 ARG NPM_REGISTRY=https://registry.npmjs.org
 ENV npm_config_registry=$NPM_REGISTRY \
@@ -36,7 +36,7 @@ COPY packages/web/package.json ./packages/web/
 
 RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter @agentshare/server...
 
-FROM node:22-slim AS runtime
+FROM node:25-slim AS runtime
 
 WORKDIR /app
 
