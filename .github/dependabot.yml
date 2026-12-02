@@ -42,6 +42,11 @@ updates:
       timezone: "Asia/Shanghai"
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: "node"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
   - package-ecosystem: docker-compose
     directory: /
     schedule:
@@ -50,3 +55,5 @@ updates:
       timezone: "Asia/Shanghai"
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: "agentshareflow-*"
