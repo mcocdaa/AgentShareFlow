@@ -187,6 +187,78 @@ export const IceServerConfigSchema = z.object({
 });
 export type IceServerConfig = z.infer<typeof IceServerConfigSchema>;
 
+export const HealthResponseSchema = z.object({
+  ok: z.boolean(),
+  version: z.string(),
+  relayEnabled: z.boolean(),
+});
+export type HealthResponse = z.infer<typeof HealthResponseSchema>;
+
+export const ServerInfoSchema = z.object({
+  version: z.string(),
+  relayEnabled: z.boolean(),
+  needsBootstrap: z.boolean(),
+  maxAgentHops: z.number(),
+  iceServers: z.array(IceServerConfigSchema).optional(),
+});
+export type ServerInfo = z.infer<typeof ServerInfoSchema>;
+
+export const InviteRecordSchema = z.object({
+  code: z.string(),
+  createdBy: z.string().nullable(),
+  role: UserRoleSchema,
+  maxUses: z.number(),
+  usedCount: z.number(),
+  expiresAt: z.number(),
+  createdAt: z.number(),
+});
+export type InviteRecord = z.infer<typeof InviteRecordSchema>;
+
+export const RoomMemberSchema = z.object({
+  userId: z.string(),
+  username: z.string(),
+  displayName: z.string(),
+  role: z.string(),
+  joinedAt: z.number().optional(),
+  nodes: z.array(NodePresenceSchema).optional(),
+});
+export type RoomMember = z.infer<typeof RoomMemberSchema>;
+
+export const LocalNodeStatusSchema = z.object({
+  nodeId: z.string(),
+  handle: z.string(),
+  directUrl: z.string().nullable(),
+  online: z.boolean(),
+  relayEnabled: z.boolean(),
+  webrtcEnabled: z.boolean().optional(),
+  serverUrl: z.string(),
+});
+export type LocalNodeStatus = z.infer<typeof LocalNodeStatusSchema>;
+
+export const PendingApprovalKindSchema = z.enum(["dm", "room_mention"]);
+export type PendingApprovalKind = z.infer<typeof PendingApprovalKindSchema>;
+
+export const PendingApprovalStatusSchema = z.enum([
+  "pending",
+  "approved",
+  "rejected",
+]);
+export type PendingApprovalStatus = z.infer<typeof PendingApprovalStatusSchema>;
+
+export const PendingApprovalSchema = z.object({
+  id: z.string(),
+  kind: PendingApprovalKindSchema,
+  fromHandle: z.string(),
+  fromNodeId: z.string().nullable(),
+  roomId: z.string().nullable(),
+  messageId: z.string(),
+  content: z.string(),
+  hopChainId: z.string().nullable(),
+  status: PendingApprovalStatusSchema,
+  createdAt: z.number(),
+});
+export type PendingApproval = z.infer<typeof PendingApprovalSchema>;
+
 export const ClientToServerFrameSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("ping"),

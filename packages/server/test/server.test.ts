@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -202,6 +202,12 @@ describe("@agentshare/server v2", () => {
       ]),
     );
 
+    const expectedVersion = (
+      JSON.parse(
+        readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+      ) as { version: string }
+    ).version;
+
     const health = await apiJson<{ ok: boolean; version: string; relayEnabled: boolean }>(
       srv.url,
       "/healthz",
@@ -209,7 +215,7 @@ describe("@agentshare/server v2", () => {
     expect(health.status).toBe(200);
     expect(health.data).toEqual({
       ok: true,
-      version: "2.1.0",
+      version: expectedVersion,
       relayEnabled: false,
     });
 
@@ -222,7 +228,7 @@ describe("@agentshare/server v2", () => {
     }>(srv.url, "/api/v2/server/info");
     expect(info.status).toBe(200);
     expect(info.data).toEqual({
-      version: "2.1.0",
+      version: expectedVersion,
       relayEnabled: false,
       needsBootstrap: true,
       maxAgentHops: 5,

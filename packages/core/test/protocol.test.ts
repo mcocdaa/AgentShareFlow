@@ -9,15 +9,21 @@ import {
   extractMentions,
   FriendRecordSchema,
   HANDLE_PATTERN,
+  HealthResponseSchema,
   IceServerConfigSchema,
   InboxItemSchema,
+  InviteRecordSchema,
+  LocalNodeStatusSchema,
   NodePolicyConfigSchema,
   NodePresenceSchema,
   P2pPacketSchema,
   PairCodeRecordSchema,
+  PendingApprovalSchema,
   PROTOCOL_VERSION,
+  RoomMemberSchema,
   RoomMessageSchema,
   RoomSummarySchema,
+  ServerInfoSchema,
   ServerToClientFrameSchema,
   UserProfileSchema,
   type P2pPacket,
@@ -265,6 +271,104 @@ describe("Zod schemas", () => {
         ],
       }).rules,
     ).toHaveLength(1);
+
+    expect(
+      HealthResponseSchema.parse({
+        ok: true,
+        version: "2.1.0",
+        relayEnabled: false,
+      }).ok,
+    ).toBe(true);
+
+    expect(
+      ServerInfoSchema.parse({
+        version: "2.1.0",
+        relayEnabled: false,
+        needsBootstrap: true,
+        maxAgentHops: 5,
+        iceServers: [{ urls: "stun:stun.example.com:3478" }],
+      }).maxAgentHops,
+    ).toBe(5);
+
+    expect(
+      InviteRecordSchema.parse({
+        code: "inv_123",
+        createdBy: "usr-1",
+        role: "member",
+        maxUses: 5,
+        usedCount: 1,
+        expiresAt: 1_700_000_060_000,
+        createdAt: 1_700_000_000_000,
+      }).role,
+    ).toBe("member");
+
+    expect(
+      RoomMemberSchema.parse({
+        userId: "usr-1",
+        username: "alice",
+        displayName: "Alice",
+        role: "admin",
+        joinedAt: 1_700_000_000_000,
+        nodes: [sampleNode],
+      }).nodes,
+    ).toHaveLength(1);
+
+    expect(
+      LocalNodeStatusSchema.parse({
+        nodeId: "node-1",
+        handle: "coder",
+        directUrl: null,
+        online: true,
+        relayEnabled: false,
+        webrtcEnabled: true,
+        serverUrl: "http://127.0.0.1:8787",
+      }).webrtcEnabled,
+    ).toBe(true);
+
+    expect(
+      PendingApprovalSchema.parse({
+        id: "apr-1",
+        kind: "dm",
+        fromHandle: "bob",
+        fromNodeId: "node-2",
+        roomId: null,
+        messageId: "msg-1",
+        content: "please check",
+        hopChainId: null,
+        status: "pending",
+        createdAt: 1_700_000_000_000,
+      }).kind,
+    ).toBe("dm");
+
+    expect(() =>
+      PendingApprovalSchema.parse({
+        id: "apr-bad",
+        kind: "invalid_kind",
+        fromHandle: "bob",
+        fromNodeId: null,
+        roomId: null,
+        messageId: "msg-1",
+        content: "x",
+        hopChainId: null,
+        status: "pending",
+        createdAt: 1_700_000_000_000,
+      }),
+    ).toThrow();
+
+    expect(() =>
+      PendingApprovalSchema.parse({
+        id: "apr-bad-status",
+        kind: "dm",
+        fromHandle: "bob",
+        fromNodeId: null,
+        roomId: null,
+        messageId: "msg-1",
+        content: "x",
+        hopChainId: null,
+        status: "unknown",
+        createdAt: 1_700_000_000_000,
+      }),
+    ).toThrow();
   });
 
   it("validates ClientToServerFrame and ServerToClientFrame discriminated unions", () => {

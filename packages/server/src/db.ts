@@ -7,14 +7,18 @@ import {
   HANDLE_PATTERN,
   type FriendRecord,
   type InboxItem,
+  type InviteRecord,
   type NodeKind,
   type NodePresence,
   type PairCodeRecord,
+  type RoomMember,
   type RoomMessage,
   type RoomSummary,
   type UserProfile,
   type UserRole,
 } from "@agentshare/core";
+
+export type { InviteRecord };
 
 export interface UserRow {
   id: string;
@@ -23,16 +27,6 @@ export interface UserRow {
   password_hash: string;
   role: UserRole;
   created_at: number;
-}
-
-export interface InviteRecord {
-  code: string;
-  createdBy: string | null;
-  role: UserRole;
-  maxUses: number;
-  usedCount: number;
-  expiresAt: number;
-  createdAt: number;
 }
 
 export interface RoomRow {
@@ -45,11 +39,7 @@ export interface RoomRow {
   created_at: number;
 }
 
-export interface RoomMemberInfo {
-  userId: string;
-  username: string;
-  displayName: string;
-  role: string;
+export interface RoomMemberInfo extends RoomMember {
   joinedAt: number;
   nodes: NodePresence[];
 }

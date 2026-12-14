@@ -3,76 +3,35 @@ import {
   type ClientToServerFrame,
   type DmMessage,
   type FriendRecord,
-  type IceServerConfig,
+  type HealthResponse,
   type InboxItem,
+  type InviteRecord,
+  type LocalNodeStatus,
   type NodePresence,
   type PairCodeRecord,
+  type PendingApproval,
+  type RoomMember,
   type RoomMessage,
   type RoomSummary,
+  type ServerInfo,
   type ServerToClientFrame,
   type TransportMode,
   type UserProfile,
   type UserRole,
 } from "@agentshare/core/protocol";
 
-export interface HealthResponse {
-  ok: boolean;
-  version: string;
-  relayEnabled: boolean;
-}
-
-export interface ServerInfo {
-  version: string;
-  relayEnabled: boolean;
-  needsBootstrap: boolean;
-  maxAgentHops: number;
-  iceServers?: IceServerConfig[];
-}
-
-export interface InviteRecord {
-  code: string;
-  createdBy?: string | null;
-  role: UserRole;
-  maxUses: number;
-  usedCount: number;
-  expiresAt: number | null;
-  createdAt: number;
-}
-
-export interface RoomMember {
-  userId: string;
-  username: string;
-  displayName: string;
-  role: string;
-  joinedAt?: number;
-}
+export type {
+  HealthResponse,
+  InviteRecord,
+  LocalNodeStatus,
+  PendingApproval,
+  RoomMember,
+  ServerInfo,
+};
 
 export interface LocalNodeConfig {
   url: string;
   token: string;
-}
-
-export interface LocalNodeStatus {
-  nodeId: string;
-  handle: string;
-  directUrl: string | null;
-  online: boolean;
-  relayEnabled: boolean;
-  webrtcEnabled?: boolean;
-  serverUrl: string;
-}
-
-export interface PendingApproval {
-  id: string;
-  kind: string;
-  fromHandle: string;
-  fromNodeId: string | null;
-  roomId: string | null;
-  messageId: string;
-  content: string;
-  hopChainId?: string | null;
-  status: string;
-  createdAt: number;
 }
 
 export type WsConnectionState =
@@ -490,6 +449,7 @@ export const serverApi = {
       displayName: m.displayName ?? m.username ?? "",
       role: m.role ?? "member",
       joinedAt: m.joinedAt,
+      ...(m.nodes ? { nodes: m.nodes } : {}),
     }));
     return { members };
   },

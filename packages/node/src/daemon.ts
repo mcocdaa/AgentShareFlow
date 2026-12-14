@@ -18,6 +18,7 @@ import {
   type DmPayload,
   type IceServerConfig,
   type InboxItem,
+  type LocalNodeStatus,
   type NodePolicyConfig,
   type NodePresence,
   type P2pPacket,
@@ -325,15 +326,7 @@ export class AgentNodeDaemon {
     return this.store;
   }
 
-  getStatus(): {
-    nodeId: string;
-    handle: string;
-    directUrl: string | null;
-    online: boolean;
-    relayEnabled: boolean;
-    webrtcEnabled: boolean;
-    serverUrl: string;
-  } {
+  getStatus(): LocalNodeStatus {
     return {
       nodeId: this.identity.nodeId,
       handle: this.handle,
