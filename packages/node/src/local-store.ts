@@ -1,20 +1,14 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { DmMessage, InboxItem, TransportMode } from "@agentshare/core";
+import type {
+  DmMessage,
+  InboxItem,
+  PendingApproval,
+  TransportMode,
+} from "@agentshare/core";
 
-export interface PendingApproval {
-  id: string;
-  kind: "dm" | "room_mention";
-  fromHandle: string;
-  fromNodeId: string | null;
-  roomId: string | null;
-  messageId: string;
-  content: string;
-  hopChainId: string | null;
-  status: "pending" | "approved" | "rejected";
-  createdAt: number;
-}
+export type { PendingApproval };
 
 interface DmRow {
   id: string;

@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs";
 import {
   DEFAULT_MAX_AGENT_HOPS,
   HANDLE_PATTERN,
   UserRoleSchema,
+  type HealthResponse,
   type IceServerConfig,
+  type ServerInfo,
   type UserProfile,
 } from "@agentshare/core";
 import { Hono, type Context } from "hono";
@@ -17,7 +20,16 @@ import {
 import { DbError, type ServerDb } from "./db.js";
 import type { ServerHub } from "./hub.js";
 
-const SERVER_VERSION = "2.1.0";
+function readServerPackageVersion(): string {
+  const raw = readFileSync(new URL("../package.json", import.meta.url), "utf8");
+  const pkg = JSON.parse(raw) as { version?: unknown };
+  if (typeof pkg.version !== "string" || !pkg.version.trim()) {
+    throw new Error("Missing version field in @agentshare/server package.json");
+  }
+  return pkg.version;
+}
+
+export const SERVER_VERSION = readServerPackageVersion();
 const DEFAULT_STUN_URL = "stun:stun.l.google.com:19302";
 
 function normalizeOrigin(origin: string): string {
@@ -115,21 +127,23 @@ export function createApp(options: CreateAppOptions): Hono<AppEnv> {
   });
 
   app.get("/healthz", (c) => {
-    return c.json({
+    const body: HealthResponse = {
       ok: true,
       version: SERVER_VERSION,
       relayEnabled: db.getRelayEnabled(),
-    });
+    };
+    return c.json(body);
   });
 
   app.get("/api/v2/server/info", (c) => {
-    return c.json({
+    const body: ServerInfo = {
       version: SERVER_VERSION,
       relayEnabled: db.getRelayEnabled(),
       needsBootstrap: db.countUsers() === 0,
       maxAgentHops,
       iceServers,
-    });
+    };
+    return c.json(body);
   });
 
   app.post("/api/v2/auth/register", async (c) => {

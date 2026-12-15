@@ -1,40 +1,20 @@
 import type {
   FriendRecord,
-  IceServerConfig,
+  HealthResponse,
   InboxItem,
+  InviteRecord,
   NodePresence,
   PairCodeRecord,
+  RoomMember,
   RoomMessage,
   RoomSummary,
+  ServerInfo,
   UserProfile,
 } from "@agentshare/core";
 import { normalizeServerUrl } from "./config.js";
 
-export interface ServerInfo {
-  version: string;
-  relayEnabled: boolean;
-  needsBootstrap: boolean;
-  maxAgentHops: number;
-  iceServers?: IceServerConfig[];
-}
-
-export interface RoomMemberRecord {
-  userId: string;
-  username: string;
-  displayName: string;
-  role: string;
-  joinedAt: number;
-}
-
-export interface InviteRecord {
-  code: string;
-  createdBy: string | null;
-  role: "admin" | "member";
-  maxUses: number;
-  usedCount: number;
-  expiresAt: number | null;
-  createdAt: number;
-}
+export type { HealthResponse, InviteRecord, RoomMember, ServerInfo };
+export type RoomMemberRecord = RoomMember;
 
 export class ServerApiError extends Error {
   readonly status: number;
@@ -108,7 +88,7 @@ export class ServerApiClient {
     return parsed as T;
   }
 
-  health(): Promise<{ ok: boolean; version: string; relayEnabled: boolean }> {
+  health(): Promise<HealthResponse> {
     return this.request("GET", "/healthz");
   }
 

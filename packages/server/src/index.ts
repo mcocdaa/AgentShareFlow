@@ -14,7 +14,7 @@ import {
 import { ServerDb } from "./db.js";
 import { ServerHub } from "./hub.js";
 
-export { createApp, type CreateAppOptions } from "./app.js";
+export { createApp, SERVER_VERSION, type CreateAppOptions } from "./app.js";
 export {
   bootstrapAuth,
   extractBearerToken,

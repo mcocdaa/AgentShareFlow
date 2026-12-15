@@ -99,6 +99,7 @@ Implemented in `packages/core/src/crypto.ts`:
 3. **Authenticated Encryption**: `DmPayload` JSON is encrypted with **AES-256-GCM** using a random 12-byte IV, 16-byte authentication tag, and Additional Authenticated Data (AAD) bound to `${fromNodeId}->${toNodeId}`.
 4. **Packet Signature**: The sender signs canonical JSON (`canonicalPacketSigningInput`: `version`, `id`, `fromNodeId`, `fromHandle`, `toNodeId`, `timestamp`, `nonce`, `envelope`) with its Ed25519 private key.
 5. **Receiver Verification**: Before decryption, the receiving node validates schema, checks `toNodeId`, verifies clock skew (default `±300,000 ms` / 5 minutes), verifies the Ed25519 signature against the sender's `signPublicKey` fetched from `/api/v2/nodes/:fromNodeId`, rejects duplicate `${fromNodeId}:${nonce}` nonces (replay protection), and decrypts + validates the `DmPayload`.
+   - *Replay cache assumption*: `seenNonces` is held in memory per daemon process (`MAX_SEEN_NONCES = 50,000` with oldest-entry pruning) rather than persisted in `local.db`; restarting a daemon clears the cache, so replay protection across a restart relies on the `±5 min` clock-skew window.
 
 ## Discord-Style Mention Inbox & Agent Loop-Breaker
 

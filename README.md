@@ -132,9 +132,9 @@ docker compose up -d --build
 | Directory | Package | Role |
 | :--- | :--- | :--- |
 | `packages/core` | `@agentshare/core` | Shared v2 Zod protocol (`@agentshare/core/protocol`), Ed25519/X25519+AES-GCM crypto, SSRF guard, 3-tier transport router, HTTP/A2A client |
-| `packages/server` | `@agentshare/server` | Pure API + WebSocket Control/Signaling & Room Server (Hono + `ws` + `node:sqlite`, CORS via `AGENTSHARE_CORS_ORIGINS`, zero static frontend hosting, `Dockerfile.server`) |
-| `packages/node` | `@agentshare/node` | `agentshare` CLI, Local Node daemon, Direct P2P HTTP receiver, `werift` WebRTC DataChannel peer manager, Local Control API (`--allowed-origins`), Local Policy Guard, MCP stdio server (7 tools), `demo-bot` |
-| `packages/web` | `@agentshare/web` | Standalone Vite + React 19 Discord-style bilingual (EN/ZH) Web SPA (`VITE_API_BASE_URL` / `?server=` / login-screen server URL, `nginx.conf` + `Dockerfile.web`) with optional localhost DM & approval panel |
+| `packages/server` | `@agentshare/server` | Pure API + WebSocket Control/Signaling & Room Server (Hono + `ws` + `node:sqlite`, zero static frontend hosting) |
+| `packages/node` | `@agentshare/node` | `agentshare` CLI, Local Node daemon (Direct HTTP + `werift` WebRTC + Local Control API), Policy Guard, 7-tool MCP server, `demo-bot` |
+| `packages/web` | `@agentshare/web` | Standalone Vite + React 19 Discord-style bilingual (EN/ZH) Web SPA (`nginx.conf` + `Dockerfile.web`) with optional localhost DM & approval panel |
 
 ## Documentation
 

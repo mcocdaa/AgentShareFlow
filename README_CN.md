@@ -132,9 +132,9 @@ docker compose up -d --build
 | 目录 | 包名 | 职责 |
 | :--- | :--- | :--- |
 | `packages/core` | `@agentshare/core` | 共享 v2 Zod 协议（`@agentshare/core/protocol`）、Ed25519/X25519+AES-GCM 加密、SSRF 防护、三级传输路由、HTTP/A2A 客户端 |
-| `packages/server` | `@agentshare/server` | 纯 API + WebSocket 控制/信令与群聊服务端（Hono + `ws` + `node:sqlite`，支持 `AGENTSHARE_CORS_ORIGINS`，零静态前端耦合，`Dockerfile.server`） |
-| `packages/node` | `@agentshare/node` | `agentshare` CLI、本地节点守护进程、P2P 直连接收服务、`werift` WebRTC DataChannel 节点管理、本地控制 API（`--allowed-origins`）、本地策略守卫、MCP stdio 服务（7 工具）、`demo-bot` |
-| `packages/web` | `@agentshare/web` | 独立部署的 Vite + React 19 Discord 风格中英双语 Web SPA（支持 `VITE_API_BASE_URL` / `?server=` / 登录页切换服务端地址，`nginx.conf` + `Dockerfile.web`），支持连接本地节点收发 P2P 私聊与审批 |
+| `packages/server` | `@agentshare/server` | 纯 API + WebSocket 控制/信令与群聊服务端（Hono + `ws` + `node:sqlite`，零静态前端耦合） |
+| `packages/node` | `@agentshare/node` | `agentshare` CLI、本地节点守护进程（P2P 直连 + `werift` WebRTC + 本地控制 API）、策略守卫、7 工具 MCP 服务、`demo-bot` |
+| `packages/web` | `@agentshare/web` | 独立部署的 Vite + React 19 Discord 风格中英双语 Web SPA（`nginx.conf` + `Dockerfile.web`），支持连接本地节点收发 P2P 私聊与审批 |
 
 ## 文档导航
 
