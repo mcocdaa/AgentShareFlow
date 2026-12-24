@@ -17,6 +17,7 @@ import {
   ServerIcon,
   SunIcon,
 } from "./Icons";
+import { Tooltip } from "./Tooltip";
 
 interface AuthViewProps {
   serverUrl: string;
@@ -146,26 +147,29 @@ export function AuthView({
           </div>
 
           <div className="auth-controls">
-            <button
-              type="button"
-              className="icon-btn ghost-icon-btn"
-              onClick={onToggleTheme}
-              aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
-              title={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
-            >
-              {theme === "dark" ? <SunIcon size={16} /> : <MoonIcon size={16} />}
-            </button>
-            <button
-              type="button"
-              className="ghost-btn locale-toggle-btn"
-              data-action="toggle-locale"
-              data-testid="locale-toggle"
-              onClick={toggleLocale}
-              aria-label={t("lang.toggle")}
-            >
-              <GlobeIcon size={14} />
-              <span>{t("lang.short")}</span>
-            </button>
+            <Tooltip label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}>
+              <button
+                type="button"
+                className="icon-btn ghost-icon-btn"
+                onClick={onToggleTheme}
+                aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+              >
+                {theme === "dark" ? <SunIcon size={16} /> : <MoonIcon size={16} />}
+              </button>
+            </Tooltip>
+            <Tooltip label={t("lang.toggle")}>
+              <button
+                type="button"
+                className="ghost-btn locale-toggle-btn"
+                data-action="toggle-locale"
+                data-testid="locale-toggle"
+                onClick={toggleLocale}
+                aria-label={t("lang.toggle")}
+              >
+                <GlobeIcon size={14} />
+                <span>{t("lang.short")}</span>
+              </button>
+            </Tooltip>
           </div>
         </div>
 
@@ -330,16 +334,17 @@ export function AuthView({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              <button
-                type="button"
-                className="icon-btn password-toggle"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-pressed={showPassword}
-                aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
-                title={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
-              >
-                {showPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
-              </button>
+              <Tooltip label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}>
+                <button
+                  type="button"
+                  className="icon-btn password-toggle"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-pressed={showPassword}
+                  aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
+                >
+                  {showPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
+                </button>
+              </Tooltip>
             </div>
           </div>
 
@@ -386,9 +391,11 @@ export function AuthView({
 
         <footer className="auth-footer">
           <div className="auth-footer-target">
-            <span className="auth-footer-url truncate" title={activeServerLabel}>
-              {activeServerLabel}
-            </span>
+            <Tooltip label={activeServerLabel}>
+              <span className="auth-footer-url truncate">
+                {activeServerLabel}
+              </span>
+            </Tooltip>
             {serverInfo ? (
               <span className="auth-footer-version">
                 {t("auth.serverVersion", { version: serverInfo.version })}

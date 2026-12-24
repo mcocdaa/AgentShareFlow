@@ -11,6 +11,7 @@ import {
   validateServerBaseUrl,
 } from "../src/api";
 import { transportBadgeMeta } from "../src/components/DmPanel";
+import { ArrowLeftRightIcon, RelayIcon, ZapIcon } from "../src/components/Icons";
 import {
   isSafeExternalHref,
   parseMarkdownBlocks,
@@ -155,7 +156,7 @@ describe("mention autocomplete helpers", () => {
 });
 
 describe("transportBadgeMeta", () => {
-  it("returns distinct labels, classes, and non-color glyphs for direct, webrtc, and relay", () => {
+  it("returns distinct labels, classes, and monochrome SVG icons for direct, webrtc, and relay", () => {
     const direct = transportBadgeMeta("direct");
     const webrtc = transportBadgeMeta("webrtc");
     const relay = transportBadgeMeta("relay");
@@ -165,26 +166,26 @@ describe("transportBadgeMeta", () => {
       labelKey: "dm.transportDirect",
       pillClass: "status-pill status-pill-ok",
       miniPillClass: "mini-pill mini-pill-ok",
-      indicator: "⚡",
+      icon: ZapIcon,
     });
     expect(webrtc).toEqual({
       mode: "webrtc",
       labelKey: "dm.transportWebrtc",
       pillClass: "status-pill status-pill-webrtc",
       miniPillClass: "mini-pill mini-pill-webrtc",
-      indicator: "⇄",
+      icon: ArrowLeftRightIcon,
     });
     expect(relay).toEqual({
       mode: "relay",
       labelKey: "dm.transportRelay",
       pillClass: "status-pill status-pill-warn",
       miniPillClass: "mini-pill mini-pill-warn",
-      indicator: "⤴",
+      icon: RelayIcon,
     });
 
     expect(new Set([direct.pillClass, webrtc.pillClass, relay.pillClass]).size).toBe(3);
     expect(new Set([direct.miniPillClass, webrtc.miniPillClass, relay.miniPillClass]).size).toBe(3);
-    expect(new Set([direct.indicator, webrtc.indicator, relay.indicator]).size).toBe(3);
+    expect(new Set([direct.icon, webrtc.icon, relay.icon]).size).toBe(3);
 
     expect(translate("en", direct.labelKey)).toBe("P2P Direct");
     expect(translate("zh", direct.labelKey)).toBe("P2P 直连");

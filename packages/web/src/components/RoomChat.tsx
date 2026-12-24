@@ -463,9 +463,7 @@ export function RoomChat({
             onClick={() => setMembersOpen(true)}
           >
             <UsersIcon size={14} />
-            <span>
-              {t("room.membersButton")} ({members.length})
-            </span>
+            <span>{t("room.membersButton")}</span>
           </button>
         </div>
       </header>

@@ -4,6 +4,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentType,
   type FormEvent,
   type KeyboardEvent,
 } from "react";
@@ -37,7 +38,7 @@ export interface TransportBadgeMeta {
   labelKey: TranslationKey;
   pillClass: string;
   miniPillClass: string;
-  indicator: string;
+  icon: ComponentType<{ size?: number; className?: string }>;
 }
 
 export function transportBadgeMeta(transport: TransportMode): TransportBadgeMeta {
@@ -48,7 +49,7 @@ export function transportBadgeMeta(transport: TransportMode): TransportBadgeMeta
         labelKey: "dm.transportWebrtc",
         pillClass: "status-pill status-pill-webrtc",
         miniPillClass: "mini-pill mini-pill-webrtc",
-        indicator: "⇄",
+        icon: ArrowLeftRightIcon,
       };
     case "relay":
       return {
@@ -56,7 +57,7 @@ export function transportBadgeMeta(transport: TransportMode): TransportBadgeMeta
         labelKey: "dm.transportRelay",
         pillClass: "status-pill status-pill-warn",
         miniPillClass: "mini-pill mini-pill-warn",
-        indicator: "⤴",
+        icon: RelayIcon,
       };
     case "direct":
     default:
@@ -65,7 +66,7 @@ export function transportBadgeMeta(transport: TransportMode): TransportBadgeMeta
         labelKey: "dm.transportDirect",
         pillClass: "status-pill status-pill-ok",
         miniPillClass: "mini-pill mini-pill-ok",
-        indicator: "⚡",
+        icon: ZapIcon,
       };
   }
 }
@@ -87,12 +88,6 @@ function formatTime(ts: number, locale: string): string {
   } catch {
     return new Date(ts).toLocaleTimeString();
   }
-}
-
-function TransportSvg({ mode, size = 12 }: { mode: TransportMode; size?: number }) {
-  if (mode === "webrtc") return <ArrowLeftRightIcon size={size} />;
-  if (mode === "relay") return <RelayIcon size={size} />;
-  return <ZapIcon size={size} />;
 }
 
 export function DmPanel({
@@ -378,7 +373,7 @@ export function DmPanel({
             className={headerTransport.pillClass}
             data-transport={headerTransport.mode}
           >
-            <TransportSvg mode={headerTransport.mode} size={12} />
+            <headerTransport.icon size={12} />
             <span>{t(headerTransport.labelKey)}</span>
           </span>
         </div>
@@ -607,7 +602,7 @@ export function DmPanel({
                         className={msgTransport.miniPillClass}
                         data-transport={msgTransport.mode}
                       >
-                        <TransportSvg mode={msgTransport.mode} size={11} />
+                        <msgTransport.icon size={11} />
                         <span>{t(msgTransport.labelKey)}</span>
                       </span>
                       {msg.encrypted ? (

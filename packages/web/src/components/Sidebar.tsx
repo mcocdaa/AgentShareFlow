@@ -32,6 +32,7 @@ import {
   getAvatarMeta,
 } from "./Icons";
 import { ModalDialog } from "./ModalDialog";
+import { Tooltip } from "./Tooltip";
 
 export type ActiveView =
   | { kind: "room"; roomId: string }
@@ -362,27 +363,29 @@ export function Sidebar({
           </div>
 
           <div className="sidebar-top-actions">
-            <button
-              type="button"
-              className="icon-btn ghost-icon-btn"
-              onClick={onToggleTheme}
-              aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
-              title={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
-            >
-              {theme === "dark" ? <SunIcon size={15} /> : <MoonIcon size={15} />}
-            </button>
-            <button
-              type="button"
-              className="ghost-btn locale-toggle-btn"
-              data-action="toggle-locale"
-              data-testid="locale-toggle"
-              onClick={toggleLocale}
-              aria-label={t("lang.toggle")}
-              title={t("lang.toggle")}
-            >
-              <GlobeIcon size={14} />
-              <span>{t("lang.short")}</span>
-            </button>
+            <Tooltip label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}>
+              <button
+                type="button"
+                className="icon-btn ghost-icon-btn"
+                onClick={onToggleTheme}
+                aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+              >
+                {theme === "dark" ? <SunIcon size={15} /> : <MoonIcon size={15} />}
+              </button>
+            </Tooltip>
+            <Tooltip label={t("lang.toggle")}>
+              <button
+                type="button"
+                className="ghost-btn locale-toggle-btn"
+                data-action="toggle-locale"
+                data-testid="locale-toggle"
+                onClick={toggleLocale}
+                aria-label={t("lang.toggle")}
+              >
+                <GlobeIcon size={14} />
+                <span>{t("lang.short")}</span>
+              </button>
+            </Tooltip>
           </div>
         </div>
 
@@ -390,18 +393,19 @@ export function Sidebar({
           <section className="sidebar-section">
             <div className="sidebar-section-header">
               <h2>{t("sidebar.rooms")}</h2>
-              <button
-                type="button"
-                className="icon-btn section-icon-btn"
-                aria-label={t("sidebar.newRoom")}
-                title={t("sidebar.newRoom")}
-                onClick={() => {
-                  setRoomErr(null);
-                  setNewRoomOpen(true);
-                }}
-              >
-                <PlusIcon size={14} />
-              </button>
+              <Tooltip label={t("sidebar.newRoom")}>
+                <button
+                  type="button"
+                  className="icon-btn section-icon-btn"
+                  aria-label={t("sidebar.newRoom")}
+                  onClick={() => {
+                    setRoomErr(null);
+                    setNewRoomOpen(true);
+                  }}
+                >
+                  <PlusIcon size={14} />
+                </button>
+              </Tooltip>
             </div>
 
             {rooms.length === 0 ? (
@@ -461,33 +465,35 @@ export function Sidebar({
             <div className="sidebar-section-header">
               <h2>{t("sidebar.friendsAndAgents")}</h2>
               <div className="section-actions">
-                <button
-                  type="button"
-                  className="icon-btn section-icon-btn"
-                  aria-label={t("sidebar.addFriend")}
-                  title={t("sidebar.addFriend")}
-                  onClick={() => {
-                    setFriendErr(null);
-                    setFriendMsg(null);
-                    setAddFriendOpen(true);
-                  }}
-                >
-                  <UserPlusIcon size={14} />
-                </button>
-                <button
-                  type="button"
-                  className="icon-btn section-icon-btn"
-                  aria-label={t("sidebar.pairCode")}
-                  title={t("sidebar.pairCode")}
-                  onClick={() => {
-                    setPairErr(null);
-                    setPairMsg(null);
-                    setCreatedPair(null);
-                    setPairCodeOpen(true);
-                  }}
-                >
-                  <KeyIcon size={14} />
-                </button>
+                <Tooltip label={t("sidebar.addFriend")}>
+                  <button
+                    type="button"
+                    className="icon-btn section-icon-btn"
+                    aria-label={t("sidebar.addFriend")}
+                    onClick={() => {
+                      setFriendErr(null);
+                      setFriendMsg(null);
+                      setAddFriendOpen(true);
+                    }}
+                  >
+                    <UserPlusIcon size={14} />
+                  </button>
+                </Tooltip>
+                <Tooltip label={t("sidebar.pairCode")}>
+                  <button
+                    type="button"
+                    className="icon-btn section-icon-btn"
+                    aria-label={t("sidebar.pairCode")}
+                    onClick={() => {
+                      setPairErr(null);
+                      setPairMsg(null);
+                      setCreatedPair(null);
+                      setPairCodeOpen(true);
+                    }}
+                  >
+                    <KeyIcon size={14} />
+                  </button>
+                </Tooltip>
               </div>
             </div>
 
@@ -648,21 +654,22 @@ export function Sidebar({
               <span>{wsLabel}</span>
             </span>
             {user.role === "admin" ? (
-              <button
-                type="button"
-                className={
-                  relayEnabled
-                    ? "relay-chip relay-chip-warn"
-                    : "relay-chip relay-chip-ok"
-                }
-                onClick={() => setAdminOpen(true)}
-                title={t("sidebar.adminSettings")}
-              >
-                {relayEnabled ? <RelayIcon size={12} /> : <ShieldCheckIcon size={12} />}
-                <span className="truncate">
-                  {relayEnabled ? t("sidebar.relayOn") : t("sidebar.relayOff")}
-                </span>
-              </button>
+              <Tooltip label={t("sidebar.adminSettings")}>
+                <button
+                  type="button"
+                  className={
+                    relayEnabled
+                      ? "relay-chip relay-chip-warn"
+                      : "relay-chip relay-chip-ok"
+                  }
+                  onClick={() => setAdminOpen(true)}
+                >
+                  {relayEnabled ? <RelayIcon size={12} /> : <ShieldCheckIcon size={12} />}
+                  <span className="truncate">
+                    {relayEnabled ? t("sidebar.relayOn") : t("sidebar.relayOff")}
+                  </span>
+                </button>
+              </Tooltip>
             ) : (
               <span
                 className={
@@ -698,25 +705,27 @@ export function Sidebar({
             </div>
             <div className="sidebar-user-actions">
               {user.role === "admin" ? (
+                <Tooltip label={t("sidebar.adminSettings")}>
+                  <button
+                    type="button"
+                    className="icon-btn ghost-icon-btn"
+                    onClick={() => setAdminOpen(true)}
+                    aria-label={t("sidebar.adminSettings")}
+                  >
+                    <SettingsIcon size={15} />
+                  </button>
+                </Tooltip>
+              ) : null}
+              <Tooltip label={t("sidebar.signOut")}>
                 <button
                   type="button"
-                  className="icon-btn ghost-icon-btn"
-                  onClick={() => setAdminOpen(true)}
-                  aria-label={t("sidebar.adminSettings")}
-                  title={t("sidebar.adminSettings")}
+                  className="icon-btn ghost-icon-btn danger-hover"
+                  onClick={onSignOut}
+                  aria-label={t("sidebar.signOut")}
                 >
-                  <SettingsIcon size={15} />
+                  <LogOutIcon size={15} />
                 </button>
-              ) : null}
-              <button
-                type="button"
-                className="icon-btn ghost-icon-btn danger-hover"
-                onClick={onSignOut}
-                aria-label={t("sidebar.signOut")}
-                title={t("sidebar.signOut")}
-              >
-                <LogOutIcon size={15} />
-              </button>
+              </Tooltip>
             </div>
           </div>
         </footer>

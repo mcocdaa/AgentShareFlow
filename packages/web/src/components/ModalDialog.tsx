@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, type ReactNode } from "react";
 import { useI18n } from "../i18n";
 import { CloseIcon } from "./Icons";
+import { Tooltip } from "./Tooltip";
 
 let cachedSupportsDisplayTransition: boolean | undefined;
 
@@ -173,14 +174,16 @@ export function ModalDialog({
           <h1 id={titleId} className="modal-title">
             {title}
           </h1>
-          <button
-            type="button"
-            className="icon-btn modal-close-btn"
-            aria-label={t("modal.close")}
-            onClick={requestClose}
-          >
-            <CloseIcon size={16} />
-          </button>
+          <Tooltip label={t("modal.close")}>
+            <button
+              type="button"
+              className="icon-btn modal-close-btn"
+              aria-label={t("modal.close")}
+              onClick={requestClose}
+            >
+              <CloseIcon size={16} />
+            </button>
+          </Tooltip>
         </header>
         <div className="modal-body">{open ? children : null}</div>
       </div>

@@ -5,13 +5,172 @@ on:
     tags: ["v[0-9]*.[0-9]*.[0-9]*", "!*-legacy*"]
   workflow_dispatch:
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
+  packages: write
   id-token: write
 
 jobs:
+  docker:
+    name: Docker build, smoke test & GHCR publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate docker-compose.yml
+        run: docker compose config -q
+      - name: Build & smoke test decoupled server and web containers
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker rm -f asf-server-rel asf-web-rel >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          docker build -f Dockerfile.server -t agent-share-flow-server:release-smoke .
+          docker build -f Dockerfile.web \
+            --build-arg VITE_API_BASE_URL=http://127.0.0.1:18787 \
+            -t agent-share-flow-web:release-smoke .
+
+          docker run -d --name asf-server-rel -p 18787:8787 \
+            -e AGENTSHARE_ADMIN_USER=admin \
+            -e AGENTSHARE_ADMIN_PASS=release-smoke-pass-123 \
+            agent-share-flow-server:release-smoke
+
+          docker run -d --name asf-web-rel -p 13000:8080 \
+            agent-share-flow-web:release-smoke
+
+          ready=0
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18787/healthz >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Server container failed to pass /healthz"
+            docker logs asf-server-rel || true
+            exit 1
+          fi
+
+          web_ready=0
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:13000/healthz >/dev/null; then
+              web_ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$web_ready" -ne 1 ]; then
+            echo "Web container failed to pass /healthz"
+            docker logs asf-web-rel || true
+            exit 1
+          fi
+
+          preflight_status=$(curl -sS -D /tmp/cors-headers.txt -o /dev/null -w '%{http_code}' \
+            -X OPTIONS http://127.0.0.1:18787/api/v2/rooms \
+            -H 'Origin: http://127.0.0.1:13000' \
+            -H 'Access-Control-Request-Method: GET')
+          if [ "$preflight_status" != "204" ] || ! grep -qi '^access-control-allow-origin:' /tmp/cors-headers.txt; then
+            cat /tmp/cors-headers.txt || true
+            docker logs asf-server-rel || true
+            exit 1
+          fi
+
+          root_status=$(curl -sS -o /tmp/server-root.txt -w '%{http_code}' http://127.0.0.1:18787/)
+          if [ "$root_status" != "404" ]; then
+            cat /tmp/server-root.txt || true
+            docker logs asf-server-rel || true
+            exit 1
+          fi
+
+          reg_status=$(curl -sS -o /tmp/reg-resp.txt -w '%{http_code}' \
+            -X POST http://127.0.0.1:18787/api/v2/auth/register \
+            -H 'content-type: application/json' \
+            -d '{"username":"uninvited","password":"password123"}')
+          if [ "$reg_status" != "403" ]; then
+            cat /tmp/reg-resp.txt || true
+            docker logs asf-server-rel || true
+            exit 1
+          fi
+
+          if docker exec asf-server-rel test -e /app/packages/web; then
+            echo "Unexpected /app/packages/web found inside server container"
+            exit 1
+          fi
+
+          web_root_status=$(curl -sS -o /tmp/web-root.html -w '%{http_code}' http://127.0.0.1:13000/)
+          if [ "$web_root_status" != "200" ] || ! grep -qi '<!doctype html>\|<html' /tmp/web-root.html; then
+            head -n 20 /tmp/web-root.html || true
+            docker logs asf-web-rel || true
+            exit 1
+          fi
+
+          web_spa_status=$(curl -sS -o /tmp/web-spa.html -w '%{http_code}' http://127.0.0.1:13000/rooms/general)
+          if [ "$web_spa_status" != "200" ] || ! grep -qi '<!doctype html>\|<html' /tmp/web-spa.html; then
+            head -n 20 /tmp/web-spa.html || true
+            docker logs asf-web-rel || true
+            exit 1
+          fi
+      - uses: docker/setup-buildx-action@v4
+      - name: Login to GHCR
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Server image metadata
+        id: meta_server
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/agentshareflow-server
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,format=short
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
+      - name: Web image metadata
+        id: meta_web
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/agentshareflow-web
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,format=short
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
+      - name: Build and push server image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.server
+          push: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          tags: ${{ steps.meta_server.outputs.tags }}
+          labels: ${{ steps.meta_server.outputs.labels }}
+          platforms: linux/amd64
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,scope=server,mode=max
+      - name: Build and push web image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.web
+          push: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          tags: ${{ steps.meta_web.outputs.tags }}
+          labels: ${{ steps.meta_web.outputs.labels }}
+          platforms: linux/amd64
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
+
   publish:
-    name: Publish @agentshare packages
+    name: Publish @agentshare packages & GitHub Release
+    needs: docker
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -59,5 +218,9 @@ jobs:
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
             gh release upload "${GITHUB_REF_NAME}" dist-tarballs/*.tgz --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" dist-tarballs/*.tgz --generate-notes --verify-tag
+            ARGS=(--generate-notes --verify-tag)
+            if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
+              ARGS+=(--prerelease)
+            fi
+            gh release create "${GITHUB_REF_NAME}" dist-tarballs/*.tgz "${ARGS[@]}"
           fi
