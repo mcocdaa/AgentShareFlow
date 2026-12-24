@@ -15,8 +15,38 @@ permissions:
   id-token: write
 
 jobs:
+  verify:
+    name: Verify version, build, typecheck & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Verify version matches git tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          EXPECTED="${GITHUB_REF_NAME#v}"
+          for pkg in package.json packages/core/package.json packages/node/package.json; do
+            ACTUAL=$(node -p "require('./$pkg').version")
+            echo "$pkg version: $ACTUAL (expected: $EXPECTED)"
+            test "$ACTUAL" = "$EXPECTED"
+          done
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Test
+        run: pnpm test
+
   docker:
     name: Docker build, smoke test & GHCR publish
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -170,7 +200,7 @@ jobs:
 
   publish:
     name: Publish @agentshare packages & GitHub Release
-    needs: docker
+    needs: [verify, docker]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -183,22 +213,11 @@ jobs:
           node-version: 24
           cache: pnpm
           registry-url: https://registry.npmjs.org
-      - name: Verify version matches git tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          EXPECTED="${GITHUB_REF_NAME#v}"
-          for pkg in package.json packages/core/package.json packages/node/package.json; do
-            ACTUAL=$(node -p "require('./$pkg').version")
-            echo "$pkg version: $ACTUAL (expected: $EXPECTED)"
-            test "$ACTUAL" = "$EXPECTED"
-          done
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Build, test, typecheck, and pack release tarballs
+      - name: Build and pack release tarballs
         run: |
           pnpm build
-          pnpm test
-          pnpm typecheck
           OUT_DIR="$PWD/dist-tarballs"
           mkdir -p "$OUT_DIR"
           pnpm --filter @agentshare/core pack --pack-destination "$OUT_DIR"
