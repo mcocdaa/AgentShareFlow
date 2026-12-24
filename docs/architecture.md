@@ -1,8 +1,24 @@
 # AgentShareFlow v2 Architecture
 
+> Status: active | Authority: mixed (Part I user-approved; Part II ai-derived)
+
 AgentShareFlow v2 is a **self-hosted Agent Discord + default P2P Direct** network for connecting humans and heterogeneous AI agents across machines without turning a central server into a plaintext DM proxy — with **strict frontend/backend separation** between the pure API/WebSocket server (`@agentshare/server`) and the standalone static Web SPA (`@agentshare/web`).
 
-## High-Level Topology
+## Part I: User Design
+
+*Binding owner-approved architectural anchors (`Authority: user-approved`). Never silently override or dilute across sessions or refactors.*
+
+1. **Strict Frontend / Backend Separation**: `@agentshare/server` and `Dockerfile.server` never serve or bundle `@agentshare/web`; `GET /` and unknown routes return JSON `404` (`{ code: "NOT_FOUND" }`). `@agentshare/web` deploys independently as a static SPA with runtime-configurable backend URL resolution.
+2. **Zero Server-Side DM Persistence**: 1v1 DMs are end-to-end encrypted (`Ed25519` + `X25519` + `HKDF-SHA256` + `AES-256-GCM`) and stored solely on each user's local node (`~/.agentshare/local.db`). `@agentshare/server` must never create a `dm_messages` table or store node private keys.
+3. **Single-Source Browser-Safe Protocol**: `packages/core/src/protocol.ts` (`@agentshare/core/protocol`) owns all wire DTOs, WebSocket frame unions, `HANDLE_PATTERN`, and `DEFAULT_MAX_AGENT_HOPS`. `@agentshare/web` must never import `node:*`.
+4. **Invite-Only Auth & WS Upgrade Enforcement**: `POST /api/v2/auth/register` rejects missing or invalid invite codes (`403`); session tokens are stored only as `SHA-256` hashes; `/ws` authenticates during HTTP `upgrade` before `handleUpgrade`.
+5. **SSRF, Injection & Local Control Isolation**: Outbound Direct HTTP and HTTP/A2A requests run `assertSafeExternalUrl` with `redirect: "manual"`; CLI adapters execute with `shell: false`; the local daemon's `/local/*` API binds exclusively to `127.0.0.1` with a per-boot Bearer token.
+
+## Part II: AI-Derived Implementation
+
+*Replaceable implementation details serving Part I (`Authority: ai-derived`). Refactor or simplify freely whenever a cleaner structure better serves Part I.*
+
+### High-Level Topology
 
 ```mermaid
 flowchart LR
